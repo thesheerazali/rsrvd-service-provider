@@ -35,7 +35,7 @@ class SignedNdaView extends GetView<SignedNdaController> {
                     context.dw(AppSpacing.t40),
                   ),
                   children: [
-                    const AppNdaBodyCard(),
+                  const AppNdaBodyCard(),
                     SizedBox(height: context.dw(AppSpacing.t24)),
                     AppNdaSignatureDetails(
                       signedBy: controller.signedBy,

@@ -74,7 +74,7 @@ class _EmptyLayout extends GetView<ProjectsController> {
                 body: 'empty_projects_body'.tr,
                 ctaLabel: 'empty_projects_cta'.tr,
                 onCtaPressed: controller.onViewMessages,
-                titleColor: AppColors.primary,
+                titleColor: AppColors.white,
               ),
             ),
           ),

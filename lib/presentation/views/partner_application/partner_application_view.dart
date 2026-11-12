@@ -93,7 +93,7 @@ class PartnerApplicationView extends GetView<PartnerApplicationController> {
                               fontWeight: FontWeight.w600,
                               fontSize: context.dw(24),
                               height: 1.2,
-                              color: AppColors.accentGold,
+                              color: AppColors.accentGold.withValues(alpha: 0.5),
                             ),
                           ),
                         ),

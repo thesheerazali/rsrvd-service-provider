@@ -52,8 +52,8 @@ class PrivacyPolicyView extends GetView<PrivacyPolicyController> {
                       child: Text(
                         PrivacyPolicyController.body,
                         style: GoogleFonts.darkerGrotesque(
-                          fontWeight: FontWeight.w600,
-                          fontSize: context.dw(20),
+                          fontWeight: FontWeight.w500,
+                          fontSize: context.dw(22),
                           height: 1.2,
                           color: AppColors.white,
                         ),
