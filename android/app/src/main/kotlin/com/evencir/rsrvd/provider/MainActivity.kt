@@ -1,4 +1,4 @@
-package com.example.rsrvd_service_provider
+package com.evencir.rsrvd.provider
 
 import io.flutter.embedding.android.FlutterActivity
 

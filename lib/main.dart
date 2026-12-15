@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import 'package:rsrvd_service_provider/app.dart';
+import 'package:rsrvd_service_provider/core/config/firebase_bootstrap.dart';
 import 'package:rsrvd_service_provider/core/localization/localization_service.dart';
 import 'package:rsrvd_service_provider/core/services/storage_service.dart';
 import 'package:rsrvd_service_provider/data/repositories/membership_repository.dart';
@@ -15,6 +16,9 @@ import 'package:rsrvd_service_provider/data/repositories/user_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Staging: FIREBASE_CONFIGURED=true initializes rsrvd-1ea30 (see docs/08).
+  await FirebaseBootstrap.init();
 
   // Local storage must be ready before any screen reads from it.
   await StorageService.init();

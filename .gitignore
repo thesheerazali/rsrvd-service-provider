@@ -44,4 +44,33 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-*.md 
+
+# ---------------------------------------------------------------------------
+# Documentation — do not commit (README.md allowed)
+# ---------------------------------------------------------------------------
+*.md
+!README.md
+docs/
+
+# ---------------------------------------------------------------------------
+# Secrets & Firebase / env configs — do not commit
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.jks
+*.keystore
+**/google-services.json
+**/GoogleService-Info.plist
+**/firebase_options*.dart
+lib/core/config/firebase/firebase_options_*.dart
+**/serviceAccount*.json
+**/firebase-adminsdk*.json
+**/secrets/
+**/credentials.json
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+
+/android/build/
