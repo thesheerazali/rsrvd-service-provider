@@ -104,6 +104,7 @@ const Map<String, String> arSA = {
   'pa_upload_success': 'تم رفع المستند.',
   'pa_upload_failed': 'فشل الرفع. حاول مرة أخرى.',
   'pa_upload_too_large': 'يجب أن يكون الملف أقل من 15 ميجابايت.',
+  'pa_upload_bad_type': 'استخدم ملف PDF أو PNG أو JPG.',
   'pa_submit_failed': 'تعذر إرسال الطلب. حاول مرة أخرى.',
   'pa_reupload_hint': 'احذف الملف وارفعه مجدداً عند الحاجة.',
   'pa_uploaded_count': 'المرفوع (@count)',

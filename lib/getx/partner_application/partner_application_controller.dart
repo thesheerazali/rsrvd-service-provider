@@ -369,13 +369,11 @@ class PartnerApplicationController extends GetxController {
       _ => ('business', localizationKey.tr),
     };
 
-    final files = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: const ['pdf', 'png', 'jpg', 'jpeg', 'heic'],
-    );
-    if (files.isEmpty) return;
+    // FileType.any — iOS custom UTI filters often show Inbox PDFs but ignore
+    // taps when the extension/UTI does not match. Validate type in Dart.
+    final file = await FilePicker.pickFile(type: FileType.any);
+    if (file == null) return;
 
-    final file = files.first;
     final bytes = await file.readAsBytes();
     if (bytes.isEmpty) {
       AppFlash.error('pa_upload_failed'.tr);
@@ -387,14 +385,11 @@ class PartnerApplicationController extends GetxController {
     }
 
     final name = file.name;
-    final lower = name.toLowerCase();
-    final contentType = lower.endsWith('.pdf')
-        ? 'application/pdf'
-        : lower.endsWith('.png')
-            ? 'image/png'
-            : (lower.endsWith('.jpg') || lower.endsWith('.jpeg'))
-                ? 'image/jpeg'
-                : 'application/octet-stream';
+    final contentType = _contentTypeForUpload(name, bytes);
+    if (contentType == null) {
+      AppFlash.error('pa_upload_bad_type'.tr);
+      return;
+    }
 
     isUploading.value = true;
     uploadingDocKey.value = localizationKey;
@@ -423,5 +418,35 @@ class PartnerApplicationController extends GetxController {
 
   void removeDocument(String id) {
     documents.removeWhere((d) => d.id == id);
+  }
+
+  /// Returns MIME for allowed uploads, or null if unsupported.
+  static String? _contentTypeForUpload(String name, List<int> bytes) {
+    final lower = name.toLowerCase();
+    if (lower.endsWith('.pdf') || _startsWith(bytes, '%PDF')) {
+      return 'application/pdf';
+    }
+    if (lower.endsWith('.png') ||
+        _startsWith(bytes, '\x89PNG\r\n\x1a\n')) {
+      return 'image/png';
+    }
+    if (lower.endsWith('.jpg') ||
+        lower.endsWith('.jpeg') ||
+        (bytes.length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF)) {
+      return 'image/jpeg';
+    }
+    if (lower.endsWith('.heic') || lower.endsWith('.heif')) {
+      return 'image/heic';
+    }
+    return null;
+  }
+
+  static bool _startsWith(List<int> bytes, String prefix) {
+    final codes = prefix.codeUnits;
+    if (bytes.length < codes.length) return false;
+    for (var i = 0; i < codes.length; i++) {
+      if (bytes[i] != codes[i]) return false;
+    }
+    return true;
   }
 }

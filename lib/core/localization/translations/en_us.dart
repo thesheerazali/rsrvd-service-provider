@@ -106,6 +106,7 @@ const Map<String, String> enUS = {
   'pa_upload_success': 'Document uploaded.',
   'pa_upload_failed': 'Upload failed. Please try again.',
   'pa_upload_too_large': 'File must be under 15 MB.',
+  'pa_upload_bad_type': 'Use a PDF, PNG, or JPG file.',
   'pa_submit_failed': 'Could not submit application. Please try again.',
   'pa_reupload_hint': 'Remove the file and upload again if needed.',
   'pa_uploaded_count': 'Uploaded (@count)',

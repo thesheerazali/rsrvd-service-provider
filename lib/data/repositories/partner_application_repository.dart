@@ -86,6 +86,29 @@ class PartnerApplicationRepository extends GetxService {
     return doc;
   }
 
+  /// Own application dossier (Admin review snapshot). Null if none.
+  Future<PartnerApplicationDraft?> fetchOwn() async {
+    final uid = _uid;
+    if (uid == null) return null;
+    final snap = await _doc(uid).get();
+    if (!snap.exists) return null;
+    final data = snap.data();
+    if (data == null) return null;
+    final payload = data['payload'];
+    if (payload is Map) {
+      final map = Map<String, dynamic>.from(payload);
+      // Prefer top-level documents if present (upload metadata).
+      if (data['documents'] is List && map['documents'] == null) {
+        map['documents'] = data['documents'];
+      }
+      if (data['nda_accepted'] is bool) {
+        map['nda_accepted'] = data['nda_accepted'];
+      }
+      return PartnerApplicationDraft.fromJson(map);
+    }
+    return PartnerApplicationDraft.fromJson(data);
+  }
+
   /// Create / update application as draft or submitted.
   Future<void> saveApplication({
     required PartnerApplicationDraft draft,
