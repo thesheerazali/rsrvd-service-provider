@@ -3,6 +3,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 
 import '../../core/services/app_flash.dart';
+import '../../core/services/firebase_auth_service.dart';
 import '../../data/repositories/user_repository.dart';
 import '../../routes/app_routes.dart';
 
@@ -34,6 +35,8 @@ class SignInController extends GetxController {
       );
       clearFields();
       Get.offAllNamed(_users.continueRoute);
+    } catch (e) {
+      AppFlash.error(FirebaseAuthService.messageFor(e).tr);
     } finally {
       isSubmitting.value = false;
     }

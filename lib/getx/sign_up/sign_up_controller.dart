@@ -3,6 +3,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 
 import '../../core/services/app_flash.dart';
+import '../../core/services/firebase_auth_service.dart';
 import '../../data/repositories/user_repository.dart';
 import '../../routes/app_routes.dart';
 
@@ -35,14 +36,21 @@ class SignUpController extends GetxController {
       AppFlash.error('password_mismatch'.tr);
       return;
     }
+    if (passwordController.text.length < 6) {
+      AppFlash.error('auth_weak_password'.tr);
+      return;
+    }
     if (isSubmitting.value) return;
     isSubmitting.value = true;
     try {
       await _users.signUp(
         displayName: nameController.text,
         email: emailController.text,
+        password: passwordController.text,
       );
       Get.offAllNamed(AppRoutes.partnerApplication);
+    } catch (e) {
+      AppFlash.error(FirebaseAuthService.messageFor(e).tr);
     } finally {
       isSubmitting.value = false;
     }
