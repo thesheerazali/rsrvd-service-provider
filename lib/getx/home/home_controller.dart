@@ -1,69 +1,66 @@
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../../core/models/project_item.dart';
+import '../../core/services/app_log.dart';
+import '../../data/repositories/projects_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import '../../routes/app_routes.dart';
 import '../services/services_controller.dart';
 
 class HomeController extends GetxController {
-  HomeController({UserRepository? repository})
-      : _users = repository ?? Get.find<UserRepository>();
+  HomeController({
+    UserRepository? repository,
+    ProjectsRepository? projects,
+  })  : _users = repository ?? Get.find<UserRepository>(),
+        _projects = projects ?? Get.find<ProjectsRepository>();
 
   final UserRepository _users;
+  final ProjectsRepository _projects;
+  static const String _tag = 'HOME';
 
-  /// Figma demo atelier until profile edit lands.
   String get businessName =>
       _users.currentUser?.displayName.trim().isNotEmpty == true
           ? _users.currentUser!.displayName
-          : 'Marchetti Atelier';
+          : 'Partner';
 
   String get businessSubtitle {
     final occupation = _users.currentUser?.occupation.trim() ?? '';
     if (occupation.isNotEmpty) return occupation;
-    return 'Interior Design · Miami';
+    return 'Service Provider';
   }
 
-  /// Business logo from partner profile (`users/{uid}.logo_url`).
   String get businessLogoUrl => _users.currentUser?.logoUrl.trim() ?? '';
 
   String get businessInitials {
     final fromUser = _users.currentUser?.initials ?? '';
     if (fromUser.isNotEmpty) return fromUser;
-    return 'MA';
+    return 'SP';
   }
 
   String get membershipLabel =>
-      _users.currentUser?.membership.homeLabel ?? 'Membership · Yearly';
+      _users.currentUser?.membership.homeLabel ?? 'Membership';
 
   String get membershipStatus =>
-      _users.currentUser?.membership.statusLabel ?? 'Active';
+      _users.currentUser?.membership.statusLabel ?? '—';
 
   String get membershipRenews {
     final label = _users.currentUser?.membership.renewsLabel ?? '';
-    return label.isNotEmpty ? label : 'Renews Aug 08, 2027';
+    return label;
   }
 
-  /// Figma `1047:13941` demo stats.
-  final newMessages = 3.obs;
-  final activeProjects = 4.obs;
+  final isLoading = true.obs;
+  final newMessages = 0.obs;
+  final activeProjects = 0.obs;
   final pendingContracts = 0.obs;
-  final completedProjects = 8.obs;
+  final completedProjects = 0.obs;
 
-  final averageRating = '4.9'.obs;
-  final reviewCount = 3.obs;
-
-  /// Debug: preview populated Home without adding services.
-  final debugForcePopulated = false.obs;
+  final averageRating = '—'.obs;
+  final reviewCount = 0.obs;
 
   final needsAttention = <ProjectItem>[].obs;
 
-  bool get showDebugToggle => kDebugMode;
-
-  /// Populated Home when partner has services (or debug forces it).
   bool get showPopulated {
-    if (debugForcePopulated.value) return true;
-    // Resolves lazy ServicesController so Home reacts to catalog changes.
+    if (!Get.isRegistered<ServicesController>()) return false;
     return Get.find<ServicesController>().services.isNotEmpty;
   }
 
@@ -73,10 +70,31 @@ class HomeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    needsAttention.assignAll(_demoNeedsAttention);
+    loadHome();
   }
 
-  void toggleDebugEmpty() => debugForcePopulated.toggle();
+  Future<void> loadHome() async {
+    isLoading.value = true;
+    try {
+      if (Get.isRegistered<ServicesController>()) {
+        await Get.find<ServicesController>().loadServices();
+      }
+      final feed = await _projects.fetchProjectsFeed();
+      final active =
+          feed.projects.where((p) => p.stage == ProjectStage.active).toList();
+      final completed = feed.projects
+          .where((p) => p.stage == ProjectStage.completed)
+          .length;
+      activeProjects.value = active.length;
+      completedProjects.value = completed;
+      needsAttention.assignAll(active.take(3).toList());
+    } catch (e, st) {
+      AppLog.e('loadHome failed', error: e, stackTrace: st, tag: _tag);
+      needsAttention.clear();
+    } finally {
+      isLoading.value = false;
+    }
+  }
 
   void onNotifications() => Get.toNamed(AppRoutes.notifications);
 
@@ -89,34 +107,4 @@ class HomeController extends GetxController {
   void openProject(ProjectItem item) {
     Get.toNamed(AppRoutes.projectDetail, arguments: {'id': item.id});
   }
-
-  static const _demoNeedsAttention = [
-    ProjectItem(
-      id: 'attn_indian_creek_active',
-      category: 'Interior Design',
-      title: 'Indian Creek Residence Design',
-      status: 'Active',
-      statusTone: ProjectStatusTone.active,
-      detail: '',
-      stage: ProjectStage.active,
-      categoryFilter: 'service_providers',
-      counterpartName: 'J. Whitmore',
-      amountLabel: r'$150,000',
-      metaLine: 'Started Aug 3, 2026 · Updated 1d',
-    ),
-    ProjectItem(
-      id: 'attn_indian_creek_progress',
-      category: 'Interior Design',
-      title: 'Indian Creek Residence Design',
-      status: 'In Progress',
-      statusTone: ProjectStatusTone.active,
-      detail: '',
-      stage: ProjectStage.active,
-      categoryFilter: 'service_providers',
-      elevated: true,
-      counterpartName: 'J. Whitmore',
-      amountLabel: r'$150,000',
-      metaLine: 'Started Aug 3, 2026 · Updated 1d',
-    ),
-  ];
 }

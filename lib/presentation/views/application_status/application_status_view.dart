@@ -79,13 +79,6 @@ class ApplicationStatusView extends GetView<ApplicationStatusController> {
                           ),
                         ],
                         const Spacer(),
-                        if (controller.showDebugToggles) ...[
-                          _DebugStatusToggles(
-                            current: s,
-                            onSelect: controller.debugSetStatus,
-                          ),
-                          SizedBox(height: context.dw(AppSpacing.t12)),
-                        ],
                         SizedBox(height: context.dw(AppSpacing.t24)),
                       ],
                     ),
@@ -209,93 +202,4 @@ class _StatusBody extends StatelessWidget {
   }
 }
 
-class _DebugStatusToggles extends StatelessWidget {
-  const _DebugStatusToggles({
-    required this.current,
-    required this.onSelect,
-  });
 
-  final PartnerApplicationStatus current;
-  final ValueChanged<PartnerApplicationStatus> onSelect;
-
-  static const _options = <(PartnerApplicationStatus, String)>[
-    (PartnerApplicationStatus.submitted, 'Submitted'),
-    (PartnerApplicationStatus.approved, 'Approved'),
-    (PartnerApplicationStatus.rejected, 'Rejected'),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          'UI debug',
-          style: GoogleFonts.darkerGrotesque(
-            fontWeight: FontWeight.w500,
-            fontSize: context.dw(12),
-            color: AppColors.muted,
-          ),
-        ),
-        SizedBox(height: context.dw(AppSpacing.t08)),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: context.dw(AppSpacing.t08),
-          runSpacing: context.dw(AppSpacing.t08),
-          children: [
-            for (final (value, label) in _options)
-              _DebugChip(
-                label: label,
-                selected: current == value,
-                onTap: () => onSelect(value),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _DebugChip extends StatelessWidget {
-  const _DebugChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: context.dw(AppSpacing.t12),
-          vertical: context.dw(AppSpacing.t06),
-        ),
-        decoration: BoxDecoration(
-          color: selected
-              ? AppNoticeBanner.fill
-              : AppColors.surfaceCard.withValues(alpha: 0.6),
-          borderRadius:
-              BorderRadius.circular(context.dw(AppSpacing.radiusPill)),
-          border: Border.all(
-            color: selected
-                ? AppColors.primary.withValues(alpha: 0.5)
-                : AppColors.white.withValues(alpha: 0.12),
-          ),
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.darkerGrotesque(
-            fontWeight: FontWeight.w500,
-            fontSize: context.dw(12),
-            color: selected ? AppColors.primary : AppColors.subtext,
-          ),
-        ),
-      ),
-    );
-  }
-}

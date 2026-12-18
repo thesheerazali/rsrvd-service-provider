@@ -9,6 +9,7 @@ import '../../../core/styles/app_images.dart';
 import '../../../core/styles/app_spacing.dart';
 import '../../../getx/messages/messages_controller.dart';
 import '../../widgets/app_empty_state.dart';
+import '../../widgets/app_shimmer.dart';
 import '../../widgets/app_message_tile.dart';
 
 /// Messages inbox — Figma `1196:1863`.
@@ -23,6 +24,17 @@ class MessagesView extends GetView<MessagesController> {
         const _MessagesTopBar(),
         Expanded(
           child: Obx(() {
+            if (controller.isLoading.value) {
+              return Padding(
+                padding: EdgeInsets.fromLTRB(
+                  context.dw(AppSpacing.t30),
+                  context.dw(AppSpacing.t20),
+                  context.dw(AppSpacing.t30),
+                  context.dw(AppSpacing.t16),
+                ),
+                child: const AppListShimmer(itemCount: 6, itemHeight: 72),
+              );
+            }
             if (controller.showEmpty) {
               return const _EmptyLayout();
             }
@@ -67,7 +79,6 @@ class _EmptyLayout extends GetView<MessagesController> {
               ),
             ),
           ),
-          if (controller.showDebugToggle) const _DebugEmptyToggle(),
         ],
       ),
     );
@@ -111,7 +122,6 @@ class _InboxLayout extends GetView<MessagesController> {
               );
             }),
           ),
-          if (controller.showDebugToggle) const _DebugEmptyToggle(),
         ],
       ),
     );
@@ -326,41 +336,3 @@ class _Chip extends StatelessWidget {
   }
 }
 
-class _DebugEmptyToggle extends GetView<MessagesController> {
-  const _DebugEmptyToggle();
-
-  @override
-  Widget build(BuildContext context) {
-    return Obx(() {
-      final empty = controller.debugShowEmpty.value;
-      return Center(
-        child: GestureDetector(
-          onTap: controller.toggleDebugEmpty,
-          child: Container(
-            margin: EdgeInsets.only(top: context.dw(AppSpacing.t12)),
-            padding: EdgeInsets.symmetric(
-              horizontal: context.dw(AppSpacing.t12),
-              vertical: context.dw(AppSpacing.t06),
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceCard.withValues(alpha: 0.7),
-              borderRadius:
-                  BorderRadius.circular(context.dw(AppSpacing.radiusPill)),
-              border: Border.all(
-                color: AppColors.white.withValues(alpha: 0.15),
-              ),
-            ),
-            child: Text(
-              empty ? 'Debug: show inbox' : 'Debug: empty state',
-              style: GoogleFonts.darkerGrotesque(
-                fontWeight: FontWeight.w500,
-                fontSize: context.dw(12),
-                color: AppColors.muted,
-              ),
-            ),
-          ),
-        ),
-      );
-    });
-  }
-}

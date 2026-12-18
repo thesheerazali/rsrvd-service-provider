@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../../core/models/partner_service.dart';
@@ -10,7 +9,6 @@ class ServiceReviewStatusController extends GetxController {
   final status = PartnerServiceReviewStatus.pending.obs;
   final service = Rxn<PartnerService>();
 
-  bool get showDebugToggles => kDebugMode;
 
   String get serviceId {
     final args = Get.arguments;
@@ -45,16 +43,6 @@ class ServiceReviewStatusController extends GetxController {
     }
   }
 
-  void debugSetStatus(PartnerServiceReviewStatus value) {
-    status.value = value;
-    final current = service.value;
-    if (current == null) return;
-    final updated = current.copyWith(reviewStatus: value);
-    service.value = updated;
-    if (Get.isRegistered<ServicesController>()) {
-      Get.find<ServicesController>().upsertService(updated);
-    }
-  }
 
   void continueToHome() {
     Get.until(

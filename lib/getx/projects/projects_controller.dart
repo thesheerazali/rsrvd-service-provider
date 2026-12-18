@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -25,14 +24,9 @@ class ProjectsController extends GetxController {
   final projects = <ProjectItem>[].obs;
   final selectedStageIndex = 0.obs;
   final query = ''.obs;
-  final debugShowEmpty = false.obs;
   final filterSelection = Rx<Map<String, Set<String>>>({});
 
-  bool get showDebugToggle => kDebugMode;
-
-  /// True only when the partner has no projects at all (or debug force).
-  bool get showEmpty =>
-      debugShowEmpty.value || (!isLoading.value && projects.isEmpty);
+  bool get showEmpty => !isLoading.value && projects.isEmpty;
 
   @override
   void onInit() {
@@ -56,14 +50,13 @@ class ProjectsController extends GetxController {
       projects.assignAll(feed.projects);
     } catch (e, st) {
       AppLog.e('loadFeed failed: $e', tag: _tag, error: e, stackTrace: st);
+      projects.clear();
     } finally {
       isLoading.value = false;
     }
   }
 
   void selectStage(int index) => selectedStageIndex.value = index;
-
-  void toggleDebugEmpty() => debugShowEmpty.toggle();
 
   Future<void> openFilters() async {
     final result = await AppFilterDialog.show(

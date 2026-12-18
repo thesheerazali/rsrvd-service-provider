@@ -1,8 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../../core/models/partner_application_status.dart';
-import '../../core/services/app_log.dart';
 import '../../data/repositories/user_repository.dart';
 import '../../routes/app_routes.dart';
 
@@ -12,11 +10,8 @@ class ApplicationStatusController extends GetxController {
       : _users = repository ?? Get.find<UserRepository>();
 
   final UserRepository _users;
-  static const String _tag = 'APP_STATUS';
 
   final status = PartnerApplicationStatus.submitted.obs;
-
-  bool get showDebugToggles => kDebugMode;
 
   @override
   void onInit() {
@@ -29,20 +24,6 @@ class ApplicationStatusController extends GetxController {
     status.value = current.locksToStatusScreen
         ? current
         : PartnerApplicationStatus.submitted;
-  }
-
-  Future<void> debugSetStatus(PartnerApplicationStatus next) async {
-    if (!showDebugToggles) return;
-    if (!next.locksToStatusScreen && next != PartnerApplicationStatus.active) {
-      return;
-    }
-    await _users.setApplicationStatus(next);
-    if (next == PartnerApplicationStatus.active) {
-      Get.offAllNamed(AppRoutes.home);
-      return;
-    }
-    status.value = next;
-    AppLog.i('debug status → ${next.name}', tag: _tag);
   }
 
   Future<void> logout() async {

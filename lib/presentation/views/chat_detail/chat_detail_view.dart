@@ -11,6 +11,7 @@ import '../../../core/styles/app_images.dart';
 import '../../../core/styles/app_spacing.dart';
 import '../../../getx/chat_detail/chat_detail_controller.dart';
 import '../../widgets/app_background.dart';
+import '../../widgets/app_shimmer.dart';
 import '../../widgets/app_rich_card.dart';
 
 /// Chat thread — Elite bubble / rich-card architecture + Partners Create Contract.
@@ -30,8 +31,9 @@ class ChatDetailView extends GetView<ChatDetailController> {
             final items = controller.messages.toList();
 
             if (loading && thread == null) {
-              return const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
+              return Padding(
+                padding: EdgeInsets.all(context.dw(AppSpacing.t30)),
+                child: const AppListShimmer(itemCount: 5, itemHeight: 64),
               );
             }
             if (thread == null) return const SizedBox.shrink();
@@ -80,8 +82,6 @@ class ChatDetailView extends GetView<ChatDetailController> {
                     },
                   ),
                 ),
-                if (controller.showDebugEliteAccept)
-                  const _DebugEliteAcceptButton(),
                 const _Composer(),
               ],
             );
@@ -92,48 +92,6 @@ class ChatDetailView extends GetView<ChatDetailController> {
   }
 }
 
-class _DebugEliteAcceptButton extends GetView<ChatDetailController> {
-  const _DebugEliteAcceptButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        context.dw(AppSpacing.t30),
-        0,
-        context.dw(AppSpacing.t30),
-        context.dw(AppSpacing.t08),
-      ),
-      child: Center(
-        child: GestureDetector(
-          onTap: controller.debugSimulateEliteAccept,
-          child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: context.dw(AppSpacing.t12),
-              vertical: context.dw(AppSpacing.t06),
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceCard.withValues(alpha: 0.7),
-              borderRadius:
-                  BorderRadius.circular(context.dw(AppSpacing.radiusPill)),
-              border: Border.all(
-                color: AppColors.white.withValues(alpha: 0.15),
-              ),
-            ),
-            child: Text(
-              'Debug: Elite accepts contract',
-              style: GoogleFonts.darkerGrotesque(
-                fontWeight: FontWeight.w500,
-                fontSize: context.dw(12),
-                color: AppColors.muted,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class _ChatTopBar extends GetView<ChatDetailController> {
   const _ChatTopBar();

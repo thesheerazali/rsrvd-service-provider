@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
@@ -25,14 +24,14 @@ class ChatDetailController extends GetxController {
   final thread = Rxn<ConversationThread>();
   final messages = <ChatMessage>[].obs;
 
-  /// Latest contract on this thread — drives CTA + QA debug.
+  /// Latest contract on this thread — drives header CTA.
   final contractStatus = Rxn<PartnerContractStatus>();
 
   String get threadId {
     final args = Get.arguments;
     if (args is String) return args;
     if (args is Map && args['id'] is String) return args['id'] as String;
-    return 'thread_mk';
+    return '';
   }
 
   bool get hasAcceptedContract =>
@@ -43,8 +42,6 @@ class ChatDetailController extends GetxController {
 
   /// Show Create Contract until Elite accepts; then View In Projects.
   bool get showViewInProjects => hasAcceptedContract;
-
-  bool get showDebugEliteAccept => kDebugMode && hasInReviewContract;
 
   @override
   void onInit() {
@@ -65,8 +62,7 @@ class ChatDetailController extends GetxController {
       final ChatThreadDetail detail = await _repository.fetchThread(threadId);
       thread.value = detail.thread;
       messages.assignAll(detail.messages);
-      contractStatus.value = _repository.latestContractStatus(threadId) ??
-          _statusFromMessages(detail.messages);
+      contractStatus.value = _statusFromMessages(detail.messages);
     } catch (e, st) {
       AppLog.e('loadThread failed: $e', tag: _tag, error: e, stackTrace: st);
     } finally {
@@ -122,18 +118,6 @@ class ChatDetailController extends GetxController {
     if (Get.isRegistered<MainShellController>()) {
       Get.find<MainShellController>().selectTab(MainTab.projects.index);
     }
-  }
-
-  /// QA: pretend Elite member accepted + paid the In Review contract.
-  Future<void> debugSimulateEliteAccept() async {
-    final updated =
-        await _repository.simulateEliteAcceptContract(threadId);
-    if (updated == null) {
-      AppFlash.info('No In Review contract on this thread');
-      return;
-    }
-    await loadThread();
-    AppFlash.success('Elite accepted — contract is Accepted');
   }
 
   void goBack() => Get.back();

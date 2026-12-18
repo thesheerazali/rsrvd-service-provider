@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -23,13 +22,11 @@ class ProjectDetailController extends GetxController {
   final selectedTabIndex = 0.obs;
   final updateController = TextEditingController();
 
-  bool get showDebugToggles => kDebugMode;
-
   String get projectId {
     final args = Get.arguments;
     if (args is String) return args;
     if (args is Map && args['id'] is String) return args['id'] as String;
-    return 'proj_mk';
+    return '';
   }
 
   @override
@@ -110,9 +107,6 @@ class ProjectDetailController extends GetxController {
     AppFlash.info('Cancel flow lands with API');
   }
 
-  Future<void> debugSetCompletion(ProjectCompletionStatus status) async {
-    detail.value = await _repository.debugSetCompletion(projectId, status);
-  }
-
   void goBack() => Get.back();
 }
+

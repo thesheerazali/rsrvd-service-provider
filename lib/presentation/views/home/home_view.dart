@@ -10,6 +10,7 @@ import '../../../core/styles/app_spacing.dart';
 import '../../../getx/home/home_controller.dart';
 import '../../widgets/app_business_logo.dart';
 import '../../widgets/app_partner_project_card.dart';
+import '../../widgets/app_shimmer.dart';
 import '../../widgets/empty_services_block.dart';
 import '../../widgets/gold_divider.dart';
 
@@ -31,6 +32,9 @@ class HomeView extends GetView<HomeController> {
               context.dw(AppSpacing.t30),
             ),
             child: Obx(() {
+              if (controller.isLoading.value) {
+                return const AppHomeShimmer();
+              }
               final populated = controller.showPopulated;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -51,10 +55,6 @@ class HomeView extends GetView<HomeController> {
                     EmptyServicesBlock(
                       onAddPressed: controller.onAddFirstService,
                     ),
-                  ],
-                  if (controller.showDebugToggle) ...[
-                    SizedBox(height: context.dw(AppSpacing.t24)),
-                    const _DebugEmptyToggle(),
                   ],
                 ],
               );
@@ -440,40 +440,3 @@ class _NeedsAttentionSection extends GetView<HomeController> {
   }
 }
 
-class _DebugEmptyToggle extends GetView<HomeController> {
-  const _DebugEmptyToggle();
-
-  @override
-  Widget build(BuildContext context) {
-    return Obx(() {
-      final populated = controller.debugForcePopulated.value;
-      return Center(
-        child: GestureDetector(
-          onTap: controller.toggleDebugEmpty,
-          child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: context.dw(AppSpacing.t12),
-              vertical: context.dw(AppSpacing.t06),
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceCard.withValues(alpha: 0.7),
-              borderRadius:
-                  BorderRadius.circular(context.dw(AppSpacing.radiusPill)),
-              border: Border.all(
-                color: AppColors.white.withValues(alpha: 0.15),
-              ),
-            ),
-            child: Text(
-              populated ? 'Debug: empty state' : 'Debug: show populated',
-              style: GoogleFonts.darkerGrotesque(
-                fontWeight: FontWeight.w500,
-                fontSize: context.dw(12),
-                color: AppColors.muted,
-              ),
-            ),
-          ),
-        ),
-      );
-    });
-  }
-}

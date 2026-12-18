@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -12,6 +11,7 @@ import '../../../core/styles/app_images.dart';
 import '../../../core/styles/app_spacing.dart';
 import '../../../getx/project_detail/project_detail_controller.dart';
 import '../../widgets/app_back_title_header.dart';
+import '../../widgets/app_shimmer.dart';
 import '../../widgets/app_background.dart';
 import '../../widgets/app_rich_card.dart';
 import '../../widgets/app_spec_rows_card.dart';
@@ -38,8 +38,7 @@ class ProjectDetailView extends GetView<ProjectDetailController> {
                 title: 'tab_projects'.tr,
                 onBack: controller.goBack,
                 titleWeight: FontWeight.w600,
-                trailing:
-                    kDebugMode ? const _DebugCompletionMenu() : null,
+                trailing: null,
               ),
               Expanded(
                 child: Obx(() {
@@ -48,10 +47,9 @@ class ProjectDetailView extends GetView<ProjectDetailController> {
                   final tab = controller.selectedTabIndex.value;
 
                   if (loading && item == null) {
-                    return const Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.primary,
-                      ),
+                    return Padding(
+                      padding: EdgeInsets.all(context.dw(AppSpacing.t30)),
+                      child: const AppListShimmer(itemCount: 4, itemHeight: 96),
                     );
                   }
                   if (item == null) return const SizedBox.shrink();
@@ -352,58 +350,6 @@ class _PostUpdateCard extends GetView<ProjectDetailController> {
   }
 }
 
-class _DebugCompletionMenu extends GetView<ProjectDetailController> {
-  const _DebugCompletionMenu();
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<ProjectCompletionStatus>(
-      tooltip: 'Debug completion',
-      onSelected: controller.debugSetCompletion,
-      itemBuilder: (_) => const [
-        PopupMenuItem(
-          value: ProjectCompletionStatus.none,
-          child: Text('Active (reset)'),
-        ),
-        PopupMenuItem(
-          value: ProjectCompletionStatus.paymentOnHold,
-          child: Text('Hold · Contract'),
-        ),
-        PopupMenuItem(
-          value: ProjectCompletionStatus.providerMarkedComplete,
-          child: Text('Held · Awaiting'),
-        ),
-        PopupMenuItem(
-          value: ProjectCompletionStatus.memberApproved,
-          child: Text('Member approved'),
-        ),
-        PopupMenuItem(
-          value: ProjectCompletionStatus.issueRaised,
-          child: Text('Issue raised'),
-        ),
-      ],
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: context.dw(AppSpacing.t12),
-          vertical: context.dw(6),
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceCard,
-          borderRadius: BorderRadius.circular(context.dw(AppSpacing.radiusPill)),
-        ),
-        child: Text(
-          'Debug',
-          style: GoogleFonts.darkerGrotesque(
-            fontWeight: FontWeight.w600,
-            fontSize: context.dw(14),
-            height: 1.0,
-            color: AppColors.muted,
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class _TitleCard extends StatelessWidget {
   const _TitleCard({required this.item});

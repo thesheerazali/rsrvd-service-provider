@@ -9,6 +9,7 @@ import '../../../core/styles/app_images.dart';
 import '../../../core/styles/app_spacing.dart';
 import '../../../getx/projects/projects_controller.dart';
 import '../../widgets/app_empty_state.dart';
+import '../../widgets/app_shimmer.dart';
 import '../../widgets/app_partner_project_card.dart';
 
 /// Partners Projects tab — Figma `1196:4039` (empty) / `1196:4121` (list).
@@ -24,8 +25,9 @@ class ProjectsView extends GetView<ProjectsController> {
         Expanded(
           child: Obx(() {
             if (controller.isLoading.value && controller.projects.isEmpty) {
-              return const Center(
-                child: CircularProgressIndicator(color: AppColors.primary),
+              return Padding(
+                padding: EdgeInsets.all(context.dw(AppSpacing.t30)),
+                child: const AppListShimmer(itemCount: 5, itemHeight: 110),
               );
             }
             if (controller.showEmpty) {
@@ -178,7 +180,6 @@ class _ProjectsTopBar extends GetView<ProjectsController> {
               ),
             ),
           ),
-          if (controller.showDebugToggle) const _DebugEmptyToggle(),
         ],
       ),
     );
@@ -340,42 +341,3 @@ class _SearchRow extends GetView<ProjectsController> {
   }
 }
 
-class _DebugEmptyToggle extends GetView<ProjectsController> {
-  const _DebugEmptyToggle();
-
-  @override
-  Widget build(BuildContext context) {
-    return Obx(() {
-      final on = controller.debugShowEmpty.value;
-      return GestureDetector(
-        onTap: controller.toggleDebugEmpty,
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: context.dw(AppSpacing.t12),
-            vertical: context.dw(6),
-          ),
-          decoration: BoxDecoration(
-            color: on
-                ? AppColors.accent.withValues(alpha: 0.2)
-                : AppColors.surfaceCard,
-            borderRadius:
-                BorderRadius.circular(context.dw(AppSpacing.radiusPill)),
-            border: Border.all(
-              color: on ? AppColors.accent : AppColors.surfaceCard,
-            ),
-          ),
-          child: Text(
-            on ? 'List' : 'Empty',
-            style: GoogleFonts.darkerGrotesque(
-              fontWeight: FontWeight.w600,
-              fontSize: context.dw(14),
-              height: 1.0,
-              color: on ? AppColors.accent : AppColors.muted,
-            ),
-          ),
-        ),
-      );
-    });
-  }
-}

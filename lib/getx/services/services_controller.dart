@@ -1,22 +1,27 @@
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../../core/models/app_filter_config.dart';
 import '../../core/models/partner_service.dart';
 import '../../core/services/app_flash.dart';
+import '../../core/services/app_log.dart';
+import '../../data/repositories/services_repository.dart';
 import '../../presentation/widgets/app_confirm_dialog.dart';
 import '../../presentation/widgets/app_filter_dialog.dart';
 import '../../routes/app_routes.dart';
 
-/// My Services tab — Figma `1196:1490`.
+/// My Services tab — loads from Firestore `services`.
 class ServicesController extends GetxController {
-  final debugShowEmpty = false.obs;
+  ServicesController({ServicesRepository? repository})
+      : _repository = repository ?? Get.find<ServicesRepository>();
+
+  final ServicesRepository _repository;
+  static const String _tag = 'SERVICES';
+
   final services = <PartnerService>[].obs;
+  final isLoading = true.obs;
   final filterSelection = Rxn<AppFilterSelection>();
 
-  bool get showDebugToggle => kDebugMode;
-
-  bool get showEmpty => debugShowEmpty.value || services.isEmpty;
+  bool get showEmpty => !isLoading.value && services.isEmpty;
 
   List<PartnerService> get visibleServices {
     final sel = filterSelection.value;
@@ -54,17 +59,19 @@ class ServicesController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    // Start empty so Home / Services show first-run empty UI.
+    loadServices();
   }
 
-  /// Debug: load demo cards or clear back to empty.
-  void toggleDebugEmpty() {
-    if (services.isEmpty) {
-      debugShowEmpty.value = false;
-      services.assignAll(_demoServices);
-    } else {
-      services.clear();
-      debugShowEmpty.value = false;
+  Future<void> loadServices() async {
+    isLoading.value = true;
+    try {
+      final items = await _repository.fetchMyServices();
+      services.assignAll(items);
+    } catch (e, st) {
+      AppLog.e('loadServices failed', error: e, stackTrace: st, tag: _tag);
+      AppFlash.error('Could not load services');
+    } finally {
+      isLoading.value = false;
     }
   }
 
@@ -97,8 +104,14 @@ class ServicesController extends GetxController {
       cancelLabel: 'Cancel',
     );
     if (confirmed != true) return;
-    services.removeWhere((s) => s.id == service.id);
-    AppFlash.success('Service deleted');
+    try {
+      await _repository.delete(service.id);
+      services.removeWhere((s) => s.id == service.id);
+      AppFlash.success('Service deleted');
+    } catch (e, st) {
+      AppLog.e('delete failed', error: e, stackTrace: st, tag: _tag);
+      AppFlash.error('Could not delete service');
+    }
   }
 
   void onBoostService(PartnerService service) {
@@ -108,62 +121,39 @@ class ServicesController extends GetxController {
     );
   }
 
-  void applyBoost(String serviceId) {
+  Future<void> applyBoost(String serviceId) async {
     final i = services.indexWhere((s) => s.id == serviceId);
     if (i < 0) return;
-    services[i] = services[i].copyWith(isBoosted: true);
+    try {
+      await _repository.setBoosted(serviceId, boosted: true);
+      services[i] = services[i].copyWith(isBoosted: true);
+    } catch (e, st) {
+      AppLog.e('boost failed', error: e, stackTrace: st, tag: _tag);
+      AppFlash.error('Could not boost service');
+    }
   }
 
-  void addService(PartnerService service) {
-    services.insert(0, service);
+  Future<void> addService(PartnerService service) async {
+    try {
+      await _repository.upsert(service);
+      await loadServices();
+    } catch (e, st) {
+      AppLog.e('addService failed', error: e, stackTrace: st, tag: _tag);
+      rethrow;
+    }
   }
 
-  void upsertService(PartnerService service) {
-    final i = services.indexWhere((s) => s.id == service.id);
-    if (i < 0) {
-      services.insert(0, service);
-    } else {
-      services[i] = service;
+  Future<void> upsertService(PartnerService service) async {
+    try {
+      await _repository.upsert(service);
+      await loadServices();
+    } catch (e, st) {
+      AppLog.e('upsertService failed', error: e, stackTrace: st, tag: _tag);
+      rethrow;
     }
   }
 
   void openServiceStatus(PartnerService service) {
     Get.toNamed(AppRoutes.serviceReviewStatus, arguments: service.id);
   }
-
-  static const _demoServices = [
-    PartnerService(
-      id: 'svc_architect_full',
-      title: 'Full Architect Design',
-      category: 'Architect',
-      description:
-          'Concept through installation for primary and secondary residences.',
-      priceLabel: r'$150,000 · Starting From',
-      isPublished: true,
-      isBoosted: true,
-      reviewStatus: PartnerServiceReviewStatus.approved,
-    ),
-    PartnerService(
-      id: 'svc_planning',
-      title: 'Planning and Design',
-      category: 'Architect',
-      description:
-          'Creating functional and aesthetically pleasing interiors for '
-          'residential and commercial spaces.',
-      priceLabel: r'$150,000 · Starting From',
-      isPublished: true,
-      reviewStatus: PartnerServiceReviewStatus.approved,
-    ),
-    PartnerService(
-      id: 'svc_outdoor',
-      title: 'Outdoor Space REDesign',
-      category: 'Architect',
-      description:
-          'Designing sustainable and engaging outdoor environments for '
-          'public and private properties.',
-      priceLabel: r'$150,000 · Starting From',
-      isPublished: true,
-      reviewStatus: PartnerServiceReviewStatus.approved,
-    ),
-  ];
 }

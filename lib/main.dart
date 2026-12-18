@@ -11,6 +11,7 @@ import 'package:rsrvd_service_provider/data/repositories/messages_repository.dar
 import 'package:rsrvd_service_provider/data/repositories/profile_repository.dart';
 import 'package:rsrvd_service_provider/data/repositories/projects_repository.dart';
 import 'package:rsrvd_service_provider/data/repositories/reviews_repository.dart';
+import 'package:rsrvd_service_provider/data/repositories/services_repository.dart';
 import 'package:rsrvd_service_provider/data/repositories/settings_repository.dart';
 import 'package:rsrvd_service_provider/data/repositories/user_repository.dart';
 
@@ -24,6 +25,7 @@ Future<void> main() async {
   await StorageService.init();
   Get.put(StorageService(), permanent: true);
   Get.put(UserRepository(), permanent: true);
+  Get.put(ServicesRepository(), permanent: true);
   Get.put(MembershipRepository(), permanent: true);
   Get.put(MessagesRepository(), permanent: true);
   Get.put(ProjectsRepository(), permanent: true);

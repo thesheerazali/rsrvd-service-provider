@@ -61,13 +61,6 @@ class ServiceReviewStatusView extends GetView<ServiceReviewStatusController> {
                                 ),
                               ],
                               const Spacer(),
-                              if (controller.showDebugToggles) ...[
-                                _DebugStatusToggles(
-                                  current: s,
-                                  onSelect: controller.debugSetStatus,
-                                ),
-                                SizedBox(height: context.dw(AppSpacing.t12)),
-                              ],
                               SizedBox(height: context.dw(AppSpacing.t24)),
                             ],
                           ),
@@ -234,75 +227,3 @@ class _StatusBody extends StatelessWidget {
   }
 }
 
-class _DebugStatusToggles extends StatelessWidget {
-  const _DebugStatusToggles({
-    required this.current,
-    required this.onSelect,
-  });
-
-  final PartnerServiceReviewStatus current;
-  final ValueChanged<PartnerServiceReviewStatus> onSelect;
-
-  static const _options = <(PartnerServiceReviewStatus, String)>[
-    (PartnerServiceReviewStatus.pending, 'Pending'),
-    (PartnerServiceReviewStatus.approved, 'Approved'),
-    (PartnerServiceReviewStatus.rejected, 'Rejected'),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          'UI debug',
-          style: GoogleFonts.darkerGrotesque(
-            fontWeight: FontWeight.w500,
-            fontSize: context.dw(12),
-            color: AppColors.muted,
-          ),
-        ),
-        SizedBox(height: context.dw(AppSpacing.t08)),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: context.dw(AppSpacing.t08),
-          runSpacing: context.dw(AppSpacing.t08),
-          children: [
-            for (final (value, label) in _options)
-              GestureDetector(
-                onTap: () => onSelect(value),
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: context.dw(AppSpacing.t12),
-                    vertical: context.dw(AppSpacing.t06),
-                  ),
-                  decoration: BoxDecoration(
-                    color: current == value
-                        ? AppNoticeBanner.fill
-                        : AppColors.surfaceCard.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(
-                      context.dw(AppSpacing.radiusPill),
-                    ),
-                    border: Border.all(
-                      color: current == value
-                          ? AppColors.primary.withValues(alpha: 0.5)
-                          : AppColors.white.withValues(alpha: 0.12),
-                    ),
-                  ),
-                  child: Text(
-                    label,
-                    style: GoogleFonts.darkerGrotesque(
-                      fontWeight: FontWeight.w500,
-                      fontSize: context.dw(12),
-                      color: current == value
-                          ? AppColors.primary
-                          : AppColors.muted,
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}
