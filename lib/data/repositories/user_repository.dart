@@ -9,6 +9,7 @@ import '../../core/services/app_log.dart';
 import '../../core/services/firebase_auth_service.dart';
 import '../../core/services/storage_service.dart';
 import '../../routes/app_routes.dart';
+import 'partner_application_repository.dart';
 import 'user_firestore.dart';
 
 /// User-domain access. Controllers never touch [StorageService] for this.
@@ -20,13 +21,16 @@ class UserRepository extends GetxService {
     StorageService? storage,
     FirebaseAuthService? auth,
     UserFirestore? firestore,
+    PartnerApplicationRepository? applications,
   })  : _storage = storage ?? Get.find<StorageService>(),
         _auth = auth ?? FirebaseAuthService(),
-        _firestore = firestore ?? UserFirestore();
+        _firestore = firestore ?? UserFirestore(),
+        _applications = applications ?? Get.find<PartnerApplicationRepository>();
 
   final StorageService _storage;
   final FirebaseAuthService _auth;
   final UserFirestore _firestore;
+  final PartnerApplicationRepository _applications;
 
   static const String _tag = 'USER_REPO';
 
@@ -171,6 +175,12 @@ class UserRepository extends GetxService {
   Future<void> completePartnerApplication(PartnerApplicationDraft draft) async {
     _storage.partnerApplication = draft.encode();
     _storage.onboardingComplete = true;
+
+    // Full application payload → Firestore partner_applications/{uid}
+    await _applications.saveApplication(
+      draft: draft,
+      status: PartnerApplicationStatus.submitted,
+    );
     await setApplicationStatus(PartnerApplicationStatus.submitted);
 
     final existing = currentUser;

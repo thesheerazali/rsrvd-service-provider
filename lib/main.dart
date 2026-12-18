@@ -8,6 +8,7 @@ import 'package:rsrvd_service_provider/core/localization/localization_service.da
 import 'package:rsrvd_service_provider/core/services/storage_service.dart';
 import 'package:rsrvd_service_provider/data/repositories/membership_repository.dart';
 import 'package:rsrvd_service_provider/data/repositories/messages_repository.dart';
+import 'package:rsrvd_service_provider/data/repositories/partner_application_repository.dart';
 import 'package:rsrvd_service_provider/data/repositories/profile_repository.dart';
 import 'package:rsrvd_service_provider/data/repositories/projects_repository.dart';
 import 'package:rsrvd_service_provider/data/repositories/reviews_repository.dart';
@@ -24,6 +25,7 @@ Future<void> main() async {
   // Local storage must be ready before any screen reads from it.
   await StorageService.init();
   Get.put(StorageService(), permanent: true);
+  Get.put(PartnerApplicationRepository(), permanent: true);
   Get.put(UserRepository(), permanent: true);
   Get.put(ServicesRepository(), permanent: true);
   Get.put(MembershipRepository(), permanent: true);

@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
@@ -6,6 +7,7 @@ import '../../core/models/partner_application_draft.dart';
 import '../../core/models/partner_uploaded_document.dart';
 import '../../core/services/app_flash.dart';
 import '../../core/services/app_log.dart';
+import '../../data/repositories/partner_application_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import '../../routes/app_routes.dart';
 
@@ -14,10 +16,15 @@ import '../../routes/app_routes.dart';
 /// Step 1: Basic Information · Step 2: Service Categories ·
 /// Step 3: Verification & Documents · Step 4: Partner NDA.
 class PartnerApplicationController extends GetxController {
-  PartnerApplicationController({UserRepository? repository})
-      : _users = repository ?? Get.find<UserRepository>();
+  PartnerApplicationController({
+    UserRepository? repository,
+    PartnerApplicationRepository? applications,
+  })  : _users = repository ?? Get.find<UserRepository>(),
+        _applications =
+            applications ?? Get.find<PartnerApplicationRepository>();
 
   final UserRepository _users;
+  final PartnerApplicationRepository _applications;
 
   static const String _tag = 'PARTNER_APP';
   static const int totalSteps = 4;
@@ -69,6 +76,8 @@ class PartnerApplicationController extends GetxController {
   final ndaAccepted = false.obs;
   final ndaSignedAt = Rxn<DateTime>();
   final isSubmitting = false.obs;
+  final isUploading = false.obs;
+  final uploadingDocKey = ''.obs;
 
   static const String ndaVersion = 'v2.4';
 
@@ -270,6 +279,10 @@ class PartnerApplicationController extends GetxController {
         }
         return true;
       case 2:
+        if (documents.where((d) => d.isUploaded).isEmpty) {
+          AppFlash.error('pa_docs_required'.tr);
+          return false;
+        }
         return true;
       case 3:
         if (!ndaAccepted.value) {
@@ -290,6 +303,9 @@ class PartnerApplicationController extends GetxController {
       await _users.completePartnerApplication(draft);
       AppLog.i('submitted ${draft.businessName}', tag: _tag);
       Get.offAllNamed(AppRoutes.applicationStatus);
+    } catch (e, st) {
+      AppLog.e('submit failed', error: e, stackTrace: st, tag: _tag);
+      AppFlash.error('pa_submit_failed'.tr);
     } finally {
       isSubmitting.value = false;
     }
@@ -342,33 +358,67 @@ class PartnerApplicationController extends GetxController {
     }
   }
 
-  /// Local demo upload — real picker lands with backend.
-  void addDemoDocument(String docTypeKey) {
-    final docType = switch (docTypeKey) {
-      'pa_doc_gov_id' => docGovId,
-      'pa_doc_driving' => docDriving,
-      'pa_doc_business' => docBusiness,
-      _ => docTypeKey.tr,
+  /// Pick a real file and upload to GCS via signed URL (Cloud Function).
+  Future<void> pickAndUploadDocument(String localizationKey) async {
+    if (isUploading.value) return;
+
+    final (docTypeKey, displayType) = switch (localizationKey) {
+      'pa_doc_gov_id' => ('gov', docGovId),
+      'pa_doc_driving' => ('license', docDriving),
+      'pa_doc_business' => ('business', docBusiness),
+      _ => ('business', localizationKey.tr),
     };
-    final slug = docType
-        .toUpperCase()
-        .replaceAll(RegExp(r'[^A-Z0-9]+'), '_')
-        .replaceAll(RegExp(r'_+'), '_')
-        .replaceAll(RegExp(r'^_|_$'), '');
-    final count =
-        documents.where((d) => d.docType == docType).length + 1;
-    documents.add(
-      PartnerUploadedDocument(
-        id: 'doc_${DateTime.now().millisecondsSinceEpoch}',
-        fileName: '${slug}_$count.PDF',
-        docType: docType,
-        uploadedAt: DateTime.now(),
-      ),
+
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['pdf', 'png', 'jpg', 'jpeg', 'heic'],
     );
+    if (files.isEmpty) return;
+
+    final file = files.first;
+    final bytes = await file.readAsBytes();
+    if (bytes.isEmpty) {
+      AppFlash.error('pa_upload_failed'.tr);
+      return;
+    }
+    if (bytes.lengthInBytes > 15 * 1024 * 1024) {
+      AppFlash.error('pa_upload_too_large'.tr);
+      return;
+    }
+
+    final name = file.name;
+    final lower = name.toLowerCase();
+    final contentType = lower.endsWith('.pdf')
+        ? 'application/pdf'
+        : lower.endsWith('.png')
+            ? 'image/png'
+            : (lower.endsWith('.jpg') || lower.endsWith('.jpeg'))
+                ? 'image/jpeg'
+                : 'application/octet-stream';
+
+    isUploading.value = true;
+    uploadingDocKey.value = localizationKey;
+    try {
+      final doc = await _applications.uploadVerificationFile(
+        docTypeKey: docTypeKey,
+        displayDocType: displayType,
+        fileName: name,
+        bytes: bytes,
+        contentType: contentType,
+      );
+      documents.add(doc);
+      AppFlash.success('pa_upload_success'.tr);
+    } catch (e, st) {
+      AppLog.e('upload failed', error: e, stackTrace: st, tag: _tag);
+      AppFlash.error('pa_upload_failed'.tr);
+    } finally {
+      isUploading.value = false;
+      uploadingDocKey.value = '';
+    }
   }
 
   void retryDocument(String id) {
-    AppFlash.info('coming_soon'.tr);
+    AppFlash.info('pa_reupload_hint'.tr);
   }
 
   void removeDocument(String id) {

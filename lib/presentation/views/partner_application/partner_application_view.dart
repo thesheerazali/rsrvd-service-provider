@@ -463,33 +463,63 @@ class _Step3Documents extends GetView<PartnerApplicationController> {
         SizedBox(height: context.dw(AppSpacing.t24)),
         Text('pa_upload_documents'.tr, style: labelStyle),
         SizedBox(height: context.dw(AppSpacing.t12)),
-        Row(
-          children: [
-            Expanded(
-              child: _UploadTile(
-                label: _uploadOptions[0].tr,
-                onTap: () => controller.addDemoDocument(_uploadOptions[0]),
+        Obx(() {
+          final busy = controller.isUploading.value;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: _UploadTile(
+                      label: _uploadOptions[0].tr,
+                      onTap: busy
+                          ? null
+                          : () => controller
+                              .pickAndUploadDocument(_uploadOptions[0]),
+                    ),
+                  ),
+                  SizedBox(width: context.dw(AppSpacing.t12)),
+                  Expanded(
+                    child: _UploadTile(
+                      label: _uploadOptions[1].tr,
+                      onTap: busy
+                          ? null
+                          : () => controller
+                              .pickAndUploadDocument(_uploadOptions[1]),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            SizedBox(width: context.dw(AppSpacing.t12)),
-            Expanded(
-              child: _UploadTile(
-                label: _uploadOptions[1].tr,
-                onTap: () => controller.addDemoDocument(_uploadOptions[1]),
+              SizedBox(height: context.dw(AppSpacing.t12)),
+              _UploadTile(
+                label: _uploadOptions[2].tr,
+                onTap: busy
+                    ? null
+                    : () =>
+                        controller.pickAndUploadDocument(_uploadOptions[2]),
               ),
-            ),
-          ],
-        ),
-        SizedBox(height: context.dw(AppSpacing.t12)),
-        _UploadTile(
-          label: _uploadOptions[2].tr,
-          onTap: () => controller.addDemoDocument(_uploadOptions[2]),
-        ),
+              if (busy) ...[
+                SizedBox(height: context.dw(AppSpacing.t16)),
+                const Center(
+                  child: SizedBox(
+                    width: 28,
+                    height: 28,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          );
+        }),
         SizedBox(height: context.dw(AppSpacing.t24)),
         Obx(
           () => Text(
             'pa_uploaded_count'.trParams({
-              'count': '${controller.documents.length}',
+              'count': '${controller.documents.where((d) => d.isUploaded).length}',
             }),
             style: labelStyle,
           ),
@@ -521,50 +551,55 @@ class _Step3Documents extends GetView<PartnerApplicationController> {
 class _UploadTile extends StatelessWidget {
   const _UploadTile({
     required this.label,
-    required this.onTap,
+    this.onTap,
   });
 
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: context.dw(50),
-        padding: EdgeInsets.symmetric(horizontal: context.dw(AppSpacing.t16)),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(context.dw(AppSpacing.radiusSm)),
-          border: Border.all(color: AppColors.surfaceCard),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            SvgPicture.asset(
-              AppIcons.iconUpload,
-              width: context.dw(18),
-              height: context.dw(18),
-              colorFilter: const ColorFilter.mode(
-                AppColors.white,
-                BlendMode.srcIn,
-              ),
-            ),
-            SizedBox(width: context.dw(AppSpacing.t08)),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.darkerGrotesque(
-                  fontWeight: FontWeight.w500,
-                  fontSize: context.dw(18),
-                  height: 1.2,
-                  color: AppColors.white,
+    final enabled = onTap != null;
+    return Opacity(
+      opacity: enabled ? 1 : 0.5,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: context.dw(50),
+          padding: EdgeInsets.symmetric(horizontal: context.dw(AppSpacing.t16)),
+          decoration: BoxDecoration(
+            borderRadius:
+                BorderRadius.circular(context.dw(AppSpacing.radiusSm)),
+            border: Border.all(color: AppColors.surfaceCard),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              SvgPicture.asset(
+                AppIcons.iconUpload,
+                width: context.dw(18),
+                height: context.dw(18),
+                colorFilter: const ColorFilter.mode(
+                  AppColors.white,
+                  BlendMode.srcIn,
                 ),
               ),
-            ),
-          ],
+              SizedBox(width: context.dw(AppSpacing.t08)),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.darkerGrotesque(
+                    fontWeight: FontWeight.w500,
+                    fontSize: context.dw(18),
+                    height: 1.2,
+                    color: AppColors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
